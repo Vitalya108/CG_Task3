@@ -10,7 +10,7 @@ import java.util.Arrays;
 class ObjReaderTest {
 
     @Test
-    public void testTryParseInVector() { // Vector vec, ArrayList<String> wordsInLine, int vecDim, int lineInd, String errName
+    public void testTryParseInVectorCorrectParse() { // Vector vec, ArrayList<String> wordsInLine, int vecDim, int lineInd, String errName
         final Vector3f v3 = new Vector3f();
         final ArrayList<String> wordsInLineWithoutToken = new ArrayList<>(Arrays.asList("1.01", "1.02", "1.03"));
         final int vecDim = 3;
@@ -24,6 +24,45 @@ class ObjReaderTest {
         ObjReader.tryToParseInVector(v3, wordsInLineWithoutToken, vecDim, lineInd, errName);
 
         Assertions.assertTrue(v3.equals(v3_actual), "Векторы к сожалению н равны (((");
+    }
+
+    @Test
+    public void testTryParseInVectorThrowsFloatParseEx() {
+        final Vector3f v3 = new Vector3f();
+        final ArrayList<String> wordsInLineWithoutToken = new ArrayList<>(Arrays.asList("1.01", "ahmat", "sila"));
+        final int vecDim = 3;
+        final int lineInd = 6;
+        final String errName = "texture";
+
+        ObjReaderException ex = Assertions.assertThrows(ObjReaderException.class,
+                () -> ObjReader.tryToParseInVector(v3, wordsInLineWithoutToken, vecDim, lineInd, errName));
+        Assertions.assertEquals("Error parsing OBJ file on line: 6. Failed to parse float value.", ex.getMessage());
+    }
+
+    @Test
+    public void testTryParseInVectorThrowsTooManyArgsEx() {
+        final Vector3f v3 = new Vector3f();
+        final ArrayList<String> wordsInLineWithoutToken = new ArrayList<>(Arrays.asList("1.01", "1.02", "1.03", "22"));
+        final int vecDim = 3;
+        final int lineInd = 6;
+        final String errName = "texture";
+
+        ObjReaderException ex = Assertions.assertThrows(ObjReaderException.class,
+                () -> ObjReader.tryToParseInVector(v3, wordsInLineWithoutToken, vecDim, lineInd, errName));
+        Assertions.assertEquals("Error parsing OBJ file on line: 6. Too many texture arguments.", ex.getMessage());
+    }
+
+    @Test
+    public void testTryParseInVectorThrowsTooFewArgsEx() {
+        final Vector3f v3 = new Vector3f();
+        final ArrayList<String> wordsInLineWithoutToken = new ArrayList<>(Arrays.asList("1.01", "1.02"));
+        final int vecDim = 3;
+        final int lineInd = 6;
+        final String errName = "texture";
+
+        ObjReaderException ex = Assertions.assertThrows(ObjReaderException.class,
+                () -> ObjReader.tryToParseInVector(v3, wordsInLineWithoutToken, vecDim, lineInd, errName));
+        Assertions.assertEquals("Error parsing OBJ file on line: 6. Too few texture arguments.", ex.getMessage());
     }
 
     @Test
