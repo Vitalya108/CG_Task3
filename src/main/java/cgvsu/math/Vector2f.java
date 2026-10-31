@@ -19,12 +19,31 @@ public class Vector2f implements Vector {
     public Vector2f() {}
 
     public Vector2f(ArrayList<Float> lst) {
-        if (lst.size() != 2) {
-            throw new VectorConstructorException("Vector2f Must contain 2 coordinates");
-        }
+        validateListSize(lst, 2);
         this.x = lst.getFirst();
         this.y = lst.getLast();
     }
 
+    @Override
+    public void setCoordinatesFromList(ArrayList<Float> lst) {  // ХЗ КАК СДЕЛАТЬ ПРАВИЛЬНО
+        validateListSize(lst, 2);
+        this.x = lst.get(0);
+        this.y = lst.get(1);
+    }
+
     float x, y;
+
+    @Override
+    public String toString() {
+        return String.format("x = %f, y = %f", x, y);
+    }
+
+    protected void validateListSize(ArrayList<Float> lst, int expectedSize) {
+        if (lst == null) {
+            throw new VectorConstructorException("List cannot be null");
+        }
+        if (lst.size() != expectedSize) {
+            throw new VectorConstructorException("Vector must contain " + expectedSize + " coordinates");
+        }
+    }
 }
