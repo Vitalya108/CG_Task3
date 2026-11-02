@@ -133,6 +133,7 @@ public class ObjReader {
 
 	public static Polygon parseFace(final ArrayList<String> wordsInLineWithoutToken, int lineInd,
                                     int vertAmount, int textVertAmount, int normalAmount) {
+
 		ArrayList<Integer> onePolygonVertexIndices = new ArrayList<Integer>();
 		ArrayList<Integer> onePolygonTextureVertexIndices = new ArrayList<Integer>();
 		ArrayList<Integer> onePolygonNormalIndices = new ArrayList<Integer>();
@@ -152,7 +153,7 @@ public class ObjReader {
 		return result;
 	}
 
-	public static void parseFaceWord(
+	public static void parseFaceWord (
 			String wordInLine, // 1/2/4
 			ArrayList<Integer> onePolygonVertexIndices,
 			ArrayList<Integer> onePolygonTextureVertexIndices,
@@ -160,49 +161,54 @@ public class ObjReader {
 			int lineInd,
             int vertAmount, int textVertAmount, int normalAmount) {
 
-        ArrayList<String> wordIndices = new ArrayList<>(Arrays.asList(wordInLine.split("/")));
-        int thisInd;
-        try {
-            thisInd = normalizeStringIndexIfNeg(vertAmount, wordIndices.getFirst(), lineInd, "vertex");
-            wordIndices.removeFirst();
-            onePolygonVertexIndices.add(thisInd - 1);
+        String[] parts = wordInLine.split("/", -1);
 
-            thisInd = normalizeStringIndexIfNeg(textVertAmount, wordIndices.getFirst(), lineInd, "texture vertex");
-            wordIndices.removeFirst();
-            onePolygonTextureVertexIndices.add(thisInd - 1);
-        } catch (java.util.NoSuchElementException e) {
-            throw new ObjReaderException("Too few arguments.", lineInd);
+        if (parts.length == 0 || parts[0].isEmpty()) {
+            throw new ObjReaderException("vertex index is missing.", lineInd);
         }
-        if (!wordIndices.isEmpty()) {
-            thisInd = normalizeStringIndexIfNeg(normalAmount, wordIndices.getFirst(), lineInd, "normal");
-            wordIndices.removeFirst();
-            onePolygonNormalIndices.add(thisInd - 1);
+        parseWordAndAddToList(onePolygonVertexIndices, parts[0], vertAmount, "vertex", lineInd);
+
+        if (parts.length >= 2) {
+            if (!parts[1].isEmpty()) {
+                parseWordAndAddToList(onePolygonTextureVertexIndices, parts[1], textVertAmount, "texture vertex", lineInd);
+            }
         }
-        if (!wordIndices.isEmpty()) {
+
+        if (parts.length >= 3) {
+            if (!parts[2].isEmpty()) {
+                parseWordAndAddToList(onePolygonNormalIndices, parts[2], normalAmount, "normal", lineInd);
+            }
+        }
+        if (parts.length > 3) {
             throw new ObjReaderException("Too many arguments.", lineInd);
         }
+
 	}
 
+    public static void parseWordAndAddToList(ArrayList<Integer> list, String curWord, int amount, String errName, int lineInd) {
+        list.add(normalizeStringIndexIfNeg(amount, curWord, lineInd, errName) - 1);
+    }
+
     public static int normalizeStringIndexIfNeg(int amount, String indexStr, int lineInd, String errName) {
-        checkEmptyString(indexStr, errName, lineInd);
+
         int resultIndex;
         try {
             resultIndex = Integer.parseInt(indexStr);
+            if (resultIndex < 0) {
+                resultIndex += amount + 1;
+                if (resultIndex < 1) {
+                    throw new ObjReaderException(errName + " negative index out of bounds.", lineInd);
+                }
+            }
+            return resultIndex;
         } catch(NumberFormatException e) {
             throw new ObjReaderException("Failed to parse int value.", lineInd);
         }
-        if (resultIndex < 0) {
-            resultIndex += amount + 1;
-            if (resultIndex < 1) {
-                throw new ObjReaderException(errName + " negative index out of bounds.", lineInd);
-            }
-        }
-        return resultIndex;
     }
 
-    public static void checkEmptyString(String str, String errName, int lineInd) {
-        if (str.isEmpty()) {
-            throw new ObjReaderException(errName + " index is missing.", lineInd);
-        }
-    }
+//    public static void checkEmptyString(String str, String errName, int lineInd) {
+//        if (str.isEmpty()) {
+//            throw new ObjReaderException(errName + " index is missing.", lineInd);
+//        }
+//    }
 }
