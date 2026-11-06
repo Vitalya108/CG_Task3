@@ -390,4 +390,9 @@ class ObjReaderTest {
                 () -> ObjReader.readFromFile("src/test/resources/objs/no_polygons.obj"));
         Assertions.assertEquals("Error parsing OBJ file on line: 0. The OBJ file contains 0 vertices/polygon", e.getMessage());
     }
+
+    @Test
+    public void testRussian() {
+        Assertions.assertDoesNotThrow(() -> ObjReader.readFromFile("src/test/resources/русс/кубик.OBJ"));
+    }
 }
