@@ -26,7 +26,6 @@ public class ObjReader {
 
     public static Model readFromFile(String pathStr) {
         try {
-//            return read(Files.readString(Path.of(pathStr), StandardCharsets.UTF_8));
             byte[] bytes = Files.readAllBytes(Path.of(pathStr));
             return read(new String(bytes, StandardCharsets.UTF_8));
         } catch (IOException e) {
